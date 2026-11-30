@@ -3,17 +3,23 @@
 {% block content %}
 <div class="app-shell">
   <header class="app-topbar">
-    <a class="brand-wordmark" href="{{ url_for('index_view') }}">HireBoard</a>
+    <a class="nx-brand" href="{{ url_for('index_view') }}">
+      <img src="{{ url_for('static', path='img/nexora-mark.svg') }}" width="28" height="28" alt="">
+      <span class="brand-wordmark">Nexora</span>
+    </a>
     <nav class="app-topnav" aria-label="App">
-      <a class="{{ 'is-active' if request.url.path.startswith('/app') }}" href="{{ url_for('user_home_view') }}">Home</a>
-      <a href="/docs">API docs</a>
-      <a href="{{ url_for('logout') }}">Sign out</a>
-      <span>{{ user.username }}</span>
+      <a class="{{ 'is-active' if request.url.path == '/app' }}" href="{{ url_for('user_home_view') }}">Home</a>
+      {% if user.role == "admin" %}
+      <a class="{{ 'is-active' if request.url.path.startswith('/admin') }}" href="{{ url_for('admin_home_view') }}">Admin</a>
+      {% endif %}
+      <span class="role-badge role-{{ user.role | e }}">{{ user.role | e | capitalize }}</span>
+      <span class="app-username"><i data-lucide="user"></i>{{ user.username | e }}</span>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('logout') }}"><i data-lucide="log-out"></i>Sign out</a>
     </nav>
   </header>
   <main class="app-main">
     {% for message in get_flashed_messages(request) %}
-    <div class="alert alert-{{ message.type }}" role="alert">{{ message.message }}</div>
+    <div class="alert alert-{{ message.type | e }}" role="alert">{{ message.message | e }}</div>
     {% endfor %}
     {% block subpage_content %}{% endblock %}
   </main>

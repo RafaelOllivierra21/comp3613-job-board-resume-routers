@@ -12,10 +12,25 @@ async def user_home_view(
     user: AuthDep,
     db:SessionDep
 ):
+    if user.role == "graduate":
+        return templates.TemplateResponse(
+            request=request,
+            name="graduate_home.html",
+            context={"user": user},
+        )
+    if user.role == "employer":
+        return templates.TemplateResponse(
+            request=request,
+            name="employer_home.html",
+            context={"user": user},
+        )
+    if user.role == "admin":
+        return RedirectResponse(url="/admin", status_code=status.HTTP_303_SEE_OTHER)
+
     return templates.TemplateResponse(
-        request=request, 
+        request=request,
         name="app.html",
         context={
             "user": user
-        }
+        },
     )
