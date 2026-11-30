@@ -1,31 +1,106 @@
 {% extends "base.html" %}
-{% block title %}Sign in · HireBoard{% endblock %}
+{% block title %}Sign in · Nexora{% endblock %}
 
 {% block content %}
-<div class="auth-shell">
-  <div class="auth-panel">
-    <a class="auth-back" href="{{ url_for('index_view') }}">← HireBoard</a>
-    <div class="brand-wordmark">HireBoard</div>
-    <p class="auth-tagline">Sign in to continue</p>
+<div class="nx-auth">
+  <aside class="nx-auth-side" aria-hidden="true">
+    <a class="nx-brand nx-brand-light" href="{{ url_for('index_view') }}">
+      <img src="{{ url_for('static', path='img/nexora-mark.svg') }}" width="28" height="28" alt="">
+      <span class="brand-wordmark">Nexora</span>
+    </a>
+    <div class="nx-auth-side-copy">
+      <h2>Your next opportunity starts here.</h2>
+      <p>Pick up where you left off. Your applications, listings and updates are waiting.</p>
+      <ul>
+        <li><i data-lucide="check"></i>Track every application step</li>
+        <li><i data-lucide="check"></i>Hear back from real employers</li>
+        <li><i data-lucide="check"></i>Roles checked before they go live</li>
+      </ul>
+    </div>
+    <span class="nx-auth-side-foot">© 2026 Nexora</span>
+  </aside>
 
-    <form method="POST" action="{{ url_for('login_action_ajax') }}">
-      <div class="mb-3">
-        <label class="form-label" for="username">Username</label>
-        <input class="form-control" type="text" id="username" name="username" required autofocus>
-      </div>
-      <div class="mb-3">
-        <label class="form-label" for="password">Password</label>
-        <input class="form-control" type="password" id="password" name="password" required>
-      </div>
-      <div class="d-grid gap-2 mb-3">
-        <button class="btn btn-primary btn-lg" type="submit">Sign in</button>
-        <a class="btn btn-outline-secondary" href="{{ url_for('register_view') }}">Create an account</a>
-      </div>
-    </form>
+  <main class="nx-auth-main">
+    <div class="nx-auth-form">
+      <a class="nx-brand nx-auth-mobile-brand" href="{{ url_for('index_view') }}">
+        <img src="{{ url_for('static', path='img/nexora-mark.svg') }}" width="28" height="28" alt="">
+        <span class="brand-wordmark">Nexora</span>
+      </a>
+      <h1>Welcome back</h1>
+      <p class="nx-muted">Sign in to continue to your dashboard.</p>
 
-    {% for message in get_flashed_messages(request) %}
-    <div class="alert alert-{{ message.type }} mb-0" role="alert">{{ message.message }}</div>
-    {% endfor %}
-  </div>
+      {% for message in get_flashed_messages(request) %}
+      <div class="alert alert-{{ message.type | e }}" role="alert">{{ message.message | e }}</div>
+      {% endfor %}
+
+      <form method="POST" action="{{ url_for('login_action_ajax') }}" class="nx-form">
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <div class="nx-input-icon">
+            <i data-lucide="user"></i>
+            <input class="form-control" type="text" id="username" name="username" autocomplete="username"
+              placeholder="Enter your username" required autofocus>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <div class="nx-input-icon">
+            <i data-lucide="lock"></i>
+            <input class="form-control" type="password" id="password" name="password" autocomplete="current-password"
+              placeholder="Enter your password" required>
+            <button class="nx-pw-toggle" type="button" data-target="password" aria-label="Show password">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg w-100" type="submit">Sign in</button>
+      </form>
+
+      <p class="nx-auth-switch">New to Nexora? <a href="{{ url_for('register_view') }}">Create an account</a></p>
+
+      <details class="nx-demo">
+        <summary><i data-lucide="flask-conical"></i>Demo accounts</summary>
+        <p class="nx-muted small mb-2">Click one to fill in the form.</p>
+        <div class="nx-demo-list">
+          <button type="button" class="nx-demo-btn" data-user="grad.dcit" data-pass="grad-dev">
+            <span class="role-badge role-graduate">Graduate</span><code>grad.dcit</code>
+          </button>
+          <button type="button" class="nx-demo-btn" data-user="employer" data-pass="employer-dev">
+            <span class="role-badge role-employer">Employer</span><code>employer</code>
+          </button>
+          <button type="button" class="nx-demo-btn" data-user="employer2" data-pass="employer-dev">
+            <span class="role-badge role-employer">Employer</span><code>employer2</code>
+          </button>
+          <button type="button" class="nx-demo-btn" data-user="admin" data-pass="admin-dev">
+            <span class="role-badge role-admin">Admin</span><code>admin</code>
+          </button>
+        </div>
+      </details>
+    </div>
+  </main>
 </div>
+{% endblock %}
+
+{% block external_js %}
+<script>
+  (function () {
+    document.querySelectorAll(".nx-pw-toggle").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var input = document.getElementById(btn.dataset.target);
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        btn.innerHTML = '<i data-lucide="' + (show ? "eye-off" : "eye") + '"></i>';
+        NX.renderIcons();
+      });
+    });
+    document.querySelectorAll(".nx-demo-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.getElementById("username").value = btn.dataset.user;
+        document.getElementById("password").value = btn.dataset.pass;
+        document.getElementById("password").focus();
+      });
+    });
+  })();
+</script>
 {% endblock %}
