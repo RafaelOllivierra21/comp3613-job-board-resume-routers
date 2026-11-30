@@ -1,0 +1,149 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Graduate Home · Nexora{% endblock %}
+
+{% block subpage_content %}
+<div class="nx-page-header">
+  <div>
+    <h1>Graduate Home</h1>
+    <p>Browse open jobs, apply with your cover letter and resume, and track your application status.</p>
+  </div>
+  <button id="subscribeBtn" type="button" class="btn btn-secondary">
+    <i data-lucide="bell"></i> Subscribe to Alerts
+  </button>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h3 class="mb-3">Open Jobs</h3>
+    <div id="jobsList" class="d-flex flex-column gap-3"></div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="nx-card mb-4">
+      <h3 class="mb-3">Apply to a Job</h3>
+      <form id="applyForm">
+        <div class="mb-3">
+          <label for="listingSelect" class="form-label">Select Open Listing</label>
+          <select id="listingSelect" class="form-select" required></select>
+        </div>
+        <div class="mb-3">
+          <label for="coverLetter" class="form-label">Cover Letter</label>
+          <textarea id="coverLetter" class="form-control" rows="3" required placeholder="Why are you a good fit?"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="resumeText" class="form-label">Resume</label>
+          <textarea id="resumeText" class="form-control" rows="4" required placeholder="Paste your resume summary or text..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Submit Application</button>
+      </form>
+    </div>
+
+    <h3 class="mb-3">My Applications</h3>
+    <div id="appsList" class="d-flex flex-column gap-3"></div>
+  </div>
+</div>
+
+<script>
+  let jobsMap = {};
+
+  async function loadJobs() {
+    const data = await NX.api("/api/jobs");
+    const jobs = data.jobs || [];
+    jobsMap = {};
+
+    const listEl = document.getElementById("jobsList");
+    const selectEl = document.getElementById("listingSelect");
+
+    if (!jobs.length) {
+      listEl.innerHTML = '<div class="nx-empty">No open jobs available right now.</div>';
+      selectEl.innerHTML = '<option value="">No open jobs</option>';
+      return;
+    }
+
+    listEl.innerHTML = jobs.map(job => {
+      jobsMap[job.id] = job;
+      const badgeOrLink = job.apply_mode === "external"
+        ? `<a href="${NX.escapeHtml(job.external_url || "#")}" target="_blank" class="btn btn-secondary btn-sm">Apply Externally</a>`
+        : `<button type="button" class="btn btn-secondary btn-sm" onclick="pickJob(${job.id})">Select to Apply</button>`;
+
+      return `
+        <div class="nx-card">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <div class="nx-card-title">${NX.escapeHtml(job.title)}</div>
+            ${NX.badge(job.status)}
+          </div>
+          <div class="nx-muted small mb-2">${NX.escapeHtml(job.company)} · Deadline: ${NX.escapeHtml(job.deadline)}</div>
+          <p class="small mb-2">${NX.escapeHtml(job.description)}</p>
+          ${badgeOrLink}
+        </div>`;
+    }).join("");
+
+    const onPlatformJobs = jobs.filter(j => j.apply_mode !== "external");
+    selectEl.innerHTML = onPlatformJobs.length
+      ? onPlatformJobs.map(j => `<option value="${j.id}">${NX.escapeHtml(j.title)} — ${NX.escapeHtml(j.company)}</option>`).join("")
+      : '<option value="">No on-platform jobs open</option>';
+  }
+
+  function pickJob(id) {
+    document.getElementById("listingSelect").value = id;
+    document.getElementById("coverLetter").focus();
+  }
+
+  async function loadApplications() {
+    const data = await NX.api("/api/graduates/applications");
+    const apps = data.applications || [];
+    const listEl = document.getElementById("appsList");
+
+    if (!apps.length) {
+      listEl.innerHTML = '<div class="nx-empty">No applications submitted yet.</div>';
+      return;
+    }
+
+    listEl.innerHTML = apps.map(app => {
+      const job = jobsMap[app.listing_id];
+      const title = job ? `${job.title} (${job.company})` : `Listing #${app.listing_id}`;
+      return `
+        <div class="nx-card">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong>${NX.escapeHtml(title)}</strong>
+            ${NX.badge(app.status)}
+          </div>
+          <div class="nx-muted small">Application #${app.id}</div>
+        </div>`;
+    }).join("");
+  }
+
+  document.getElementById("applyForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await NX.api("/api/graduates/applications", {
+        method: "POST",
+        body: {
+          listing_id: Number(document.getElementById("listingSelect").value),
+          cover_letter: document.getElementById("coverLetter").value,
+          resume_text: document.getElementById("resumeText").value,
+        },
+      });
+      e.target.reset();
+      NX.toast("Applied", "Your application was submitted.", "success");
+      await loadApplications();
+    } catch (err) {
+      NX.toast(`Error (${err.status})`, err.message, "danger");
+    }
+  });
+
+  document.getElementById("subscribeBtn").addEventListener("click", async () => {
+    try {
+      await NX.api("/api/graduates/subscribe", { method: "POST" });
+      NX.toast("Subscribed", "You will be notified of new job listings.", "success");
+    } catch (err) {
+      NX.toast(`Error (${err.status})`, err.message, "danger");
+    }
+  });
+
+  (async () => {
+    await loadJobs();
+    await loadApplications();
+  })();
+</script>
+{% endblock %}
