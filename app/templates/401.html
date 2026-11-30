@@ -1,14 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Sign in required · HireBoard{% endblock %}
+{% block title %}Sign in required · Nexora{% endblock %}
 
 {% block content %}
 <div class="auth-shell">
-  <div class="auth-panel">
-    <div class="brand-wordmark">HireBoard</div>
-    <p class="auth-tagline">Your session expired or you need to sign in.</p>
-    <div class="d-grid">
+  <main class="auth-panel nx-state">
+    <a class="nx-brand" href="{{ url_for('index_view') }}">
+      <img src="{{ url_for('static', path='img/nexora-mark.svg') }}" width="28" height="28" alt="">
+      <span class="brand-wordmark">Nexora</span>
+    </a>
+    <div class="nx-state-icon" aria-hidden="true"><i data-lucide="lock"></i></div>
+    <h1>Sign in required</h1>
+    <p>Your session expired, or you need to sign in to view this page.</p>
+    <div class="d-grid gap-2">
       <a class="btn btn-primary btn-lg" href="{{ url_for('login_view') }}">Return to sign in</a>
+      <a class="btn btn-secondary" href="{{ url_for('index_view') }}">Back to home</a>
     </div>
-  </div>
+  </main>
 </div>
 {% endblock %}
