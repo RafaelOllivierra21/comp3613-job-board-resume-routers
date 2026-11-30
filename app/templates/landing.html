@@ -1,41 +1,229 @@
 {% extends "base.html" %}
-{% block title %}HireBoard{% endblock %}
+{% block title %}Nexora · Your next opportunity starts here{% endblock %}
 
 {% block content %}
-<div class="landing">
-  <div class="landing-slash" aria-hidden="true"></div>
-  <div class="landing-panel" aria-hidden="true"></div>
+<div class="nx-landing">
 
-  <header class="landing-nav">
-    <a class="brand-wordmark" href="{{ url_for('index_view') }}">HireBoard</a>
-    <div class="landing-nav-actions">
+  <header class="nx-landing-nav">
+    <a class="nx-brand" href="{{ url_for('index_view') }}">
+      <img src="{{ url_for('static', path='img/nexora-mark.svg') }}" width="28" height="28" alt="">
+      <span class="brand-wordmark">Nexora</span>
+    </a>
+    <nav class="nx-landing-links" aria-label="Sections">
+      <a href="#roles">Open roles</a>
+      <a href="#how">How it works</a>
+      <a href="#lifecycle">Application tracking</a>
+    </nav>
+    <div class="nx-landing-actions">
       {% if user_logged_in %}
-      <a class="btn-landing btn-landing-ghost" href="{{ app_home }}">Open board</a>
-      <a class="btn-landing btn-landing-ghost" href="{{ url_for('logout') }}">Sign out</a>
+      <a class="btn btn-secondary" href="{{ url_for('logout') }}">Sign out</a>
+      <a class="btn btn-primary" href="{{ app_home }}">Open dashboard<i data-lucide="arrow-right"></i></a>
       {% else %}
-      <a class="btn-landing btn-landing-ghost" href="{{ url_for('login_view') }}">Sign in</a>
-      <a class="btn-landing btn-landing-primary" href="{{ url_for('register_view') }}">Join</a>
+      <a class="btn btn-secondary" href="{{ url_for('login_view') }}">Sign in</a>
+      <a class="btn btn-primary" href="{{ url_for('register_view') }}">Get started</a>
       {% endif %}
     </div>
   </header>
 
-  <main class="landing-hero">
-    <h1 class="brand-wordmark">HireBoard</h1>
-    <p class="landing-lead">
-      Post roles, review applicants, and move hiring forward — without losing the thread.
-    </p>
-    <div class="landing-cta">
-      {% if user_logged_in %}
-      <a class="btn-landing btn-landing-primary" href="{{ app_home }}">Continue</a>
-      {% else %}
-      <a class="btn-landing btn-landing-primary" href="{{ url_for('register_view') }}">Create account</a>
-      <a class="btn-landing btn-landing-ghost" href="{{ url_for('login_view') }}">Sign in</a>
-      {% endif %}
-    </div>
+  <main>
+    <section class="nx-hero">
+      <div class="nx-hero-copy">
+        <span class="nx-eyebrow"><i data-lucide="sparkles"></i>Early-career opportunity platform</span>
+        <h1 class="nx-hero-title">Your next opportunity <span class="nx-gradient-text">starts here.</span></h1>
+        <p class="nx-hero-lead">
+          Connecting students, graduates and emerging talent with opportunities that move their careers forward.
+        </p>
+        <div class="nx-hero-cta">
+          {% if user_logged_in %}
+          <a class="btn btn-primary btn-lg" href="{{ app_home }}">Go to your dashboard<i data-lucide="arrow-right"></i></a>
+          {% else %}
+          <a class="btn btn-primary btn-lg" href="{{ url_for('register_view') }}">Create your account<i data-lucide="arrow-right"></i></a>
+          <a class="btn btn-secondary btn-lg" href="#roles">Browse open roles</a>
+          {% endif %}
+        </div>
+        <ul class="nx-hero-points">
+          <li><i data-lucide="check"></i>Apply in minutes</li>
+          <li><i data-lucide="check"></i>See exactly where you stand</li>
+          <li><i data-lucide="check"></i>Verified employers only</li>
+        </ul>
+      </div>
+
+      <div class="nx-hero-visual" aria-hidden="true">
+        <div class="nx-track-card">
+          <div class="nx-track-head">
+            <div class="nx-track-logo"><i data-lucide="building-2"></i></div>
+            <div>
+              <div class="nx-card-title">Junior Software Engineer</div>
+              <div class="nx-muted small">Acme Soft · Application #1042</div>
+            </div>
+          </div>
+          <ol class="nx-track-steps">
+            <li class="is-done"><span class="nx-track-dot"><i data-lucide="check"></i></span>Submitted</li>
+            <li class="is-done"><span class="nx-track-dot"><i data-lucide="check"></i></span>Reviewed</li>
+            <li class="is-current"><span class="nx-track-dot"><i data-lucide="star"></i></span>Shortlisted</li>
+            <li><span class="nx-track-dot"></span>Hired</li>
+          </ol>
+          <div class="nx-track-foot">
+            <span class="nx-badge nx-badge-shortlisted">Shortlisted</span>
+            <span class="nx-muted small">Updated by the employer</span>
+          </div>
+        </div>
+        <div class="nx-float-chip nx-float-chip-a"><i data-lucide="bell"></i>New role matches your field</div>
+        <div class="nx-float-chip nx-float-chip-b"><i data-lucide="badge-check"></i>You were shortlisted</div>
+      </div>
+    </section>
+
+    <section class="nx-section" id="roles">
+      <div class="nx-section-head">
+        <div>
+          <span class="nx-kicker">Open roles</span>
+          <h2 class="nx-section-title">Opportunities open right now</h2>
+          <p class="nx-muted">Every listing is checked by an administrator before it goes live.</p>
+        </div>
+        {% if not user_logged_in %}
+        <a class="btn btn-secondary" href="{{ url_for('login_view') }}">Sign in to apply<i data-lucide="arrow-right"></i></a>
+        {% endif %}
+      </div>
+      <div class="nx-role-grid" id="roleGrid">
+        <div class="nx-card nx-role-card nx-skeleton"></div>
+        <div class="nx-card nx-role-card nx-skeleton"></div>
+        <div class="nx-card nx-role-card nx-skeleton"></div>
+      </div>
+    </section>
+
+    <section class="nx-section" id="how">
+      <div class="nx-section-head nx-section-head-center">
+        <div>
+          <span class="nx-kicker">How it works</span>
+          <h2 class="nx-section-title">One platform, three roles</h2>
+          <p class="nx-muted">Graduates, employers and administrators each get a space built for what they need to do.</p>
+        </div>
+      </div>
+      <div class="nx-feature-grid">
+        <article class="nx-card nx-feature">
+          <div class="nx-feature-icon"><i data-lucide="graduation-cap"></i></div>
+          <h3 class="nx-card-title">Graduates</h3>
+          <p>Browse published roles, apply with a cover letter and resume, and follow every application from one page.</p>
+        </article>
+        <article class="nx-card nx-feature">
+          <div class="nx-feature-icon"><i data-lucide="briefcase"></i></div>
+          <h3 class="nx-card-title">Employers</h3>
+          <p>Post listings, review the people who applied and move them forward to a shortlist and a hire.</p>
+        </article>
+        <article class="nx-card nx-feature">
+          <div class="nx-feature-icon"><i data-lucide="shield-check"></i></div>
+          <h3 class="nx-card-title">Administrators</h3>
+          <p>Approve listings before they go live, notify subscribed graduates and export applicants when needed.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="nx-section" id="lifecycle">
+      <div class="nx-lifecycle">
+        <div class="nx-lifecycle-copy">
+          <span class="nx-kicker">Application tracking</span>
+          <h2 class="nx-section-title">One clear path for every application</h2>
+          <p class="nx-muted">
+            Applications move one step at a time, and only the employer who owns the listing can move them.
+            Hired and rejected are final, so graduates always get a straight answer.
+          </p>
+        </div>
+        <ol class="nx-flow" aria-label="Application stages">
+          <li><span class="nx-badge nx-badge-submitted">Submitted</span><small>You apply</small></li>
+          <li class="nx-flow-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></li>
+          <li><span class="nx-badge nx-badge-reviewed">Reviewed</span><small>Employer reads it</small></li>
+          <li class="nx-flow-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></li>
+          <li><span class="nx-badge nx-badge-shortlisted">Shortlisted</span><small>You stand out</small></li>
+          <li class="nx-flow-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></li>
+          <li class="nx-flow-end">
+            <span class="nx-badge nx-badge-hired">Hired</span>
+            <span class="nx-badge nx-badge-rejected">Rejected</span>
+            <small>Final decision</small>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="nx-section">
+      <div class="nx-cta-band">
+        <div>
+          <h2>Ready for your next step?</h2>
+          <p>Join Nexora and start applying to roles picked for early-career talent.</p>
+        </div>
+        {% if user_logged_in %}
+        <a class="btn btn-light btn-lg" href="{{ app_home }}">Open dashboard<i data-lucide="arrow-right"></i></a>
+        {% else %}
+        <a class="btn btn-light btn-lg" href="{{ url_for('register_view') }}">Get started<i data-lucide="arrow-right"></i></a>
+        {% endif %}
+      </div>
+    </section>
   </main>
 
-  <footer class="landing-foot">
-    After <code>python manage.py init</code>: employer@example.com / employer-dev · admin@example.com / admin-dev
+  <footer class="nx-landing-foot">
+    <div class="nx-foot-row">
+      <a class="nx-brand" href="{{ url_for('index_view') }}">
+        <img src="{{ url_for('static', path='img/nexora-mark.svg') }}" width="24" height="24" alt="">
+        <span class="brand-wordmark">Nexora</span>
+      </a>
+      <span class="nx-muted">© 2026 Nexora · Built by Resume Routers for COMP 3613</span>
+    </div>
   </footer>
 </div>
+{% endblock %}
+
+{% block external_js %}
+<script>
+  (function () {
+    var grid = document.getElementById("roleGrid");
+    var signedIn = {{ "true" if user_logged_in else "false" }};
+    var applyHref = signedIn ? "{{ app_home }}" : "{{ url_for('login_view') }}";
+
+    function closes(deadline) {
+      if (!deadline) return "No deadline";
+      var d = new Date(deadline + "T00:00:00");
+      if (isNaN(d)) return "Closes " + deadline;
+      return "Closes " + d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function card(job) {
+      var e = NX.escapeHtml;
+      var desc = job.description || "";
+      if (desc.length > 120) desc = desc.slice(0, 117) + "...";
+      var external = job.apply_mode === "external";
+      return (
+        '<article class="nx-card nx-role-card">' +
+          '<div class="nx-role-top">' +
+            '<div class="nx-track-logo"><i data-lucide="building-2"></i></div>' +
+            '<span class="nx-badge ' + (external ? "" : "nx-badge-published") + '">' +
+              (external ? "Apply on employer site" : "Apply on Nexora") + "</span>" +
+          "</div>" +
+          '<h3 class="nx-card-title">' + e(job.title) + "</h3>" +
+          '<div class="nx-muted small mb-2">' + e(job.company) + "</div>" +
+          "<p>" + e(desc) + "</p>" +
+          '<div class="nx-role-foot">' +
+            '<span class="nx-muted small"><i data-lucide="calendar"></i> ' + e(closes(job.deadline)) + "</span>" +
+            '<a class="nx-role-link" href="' + applyHref + '">' + (signedIn ? "View" : "Sign in to apply") +
+            ' <i data-lucide="arrow-right"></i></a>' +
+          "</div>" +
+        "</article>"
+      );
+    }
+
+    function empty(msg) {
+      grid.innerHTML = '<div class="nx-empty nx-role-empty"><i data-lucide="inbox"></i><p class="mb-0">' + NX.escapeHtml(msg) + "</p></div>";
+      NX.renderIcons();
+    }
+
+    NX.api("/api/jobs", { redirectOn401: false })
+      .then(function (data) {
+        var jobs = (data && data.jobs) || [];
+        if (!jobs.length) return empty("No open roles right now. Check back soon.");
+        grid.innerHTML = jobs.slice(0, 6).map(card).join("");
+        NX.renderIcons();
+      })
+      .catch(function () {
+        empty("We couldn't load open roles right now. Please refresh the page.");
+      });
+  })();
+</script>
 {% endblock %}
