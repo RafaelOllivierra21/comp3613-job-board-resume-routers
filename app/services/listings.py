@@ -56,6 +56,16 @@ def list_pending_for_admin() -> list[dict[str, Any]]:
         ).all()
         return [r.model_dump() for r in rows]
 
+def list_listings_for_employer(employer_id: int) -> list[dict[str, Any]]:
+    """All listings owned by the employer (pending, published, expired)."""
+    with Session(engine) as session:
+        rows = session.exec(
+            select(Listing)
+            .where(Listing.employer_id == employer_id)
+            .order_by(Listing.id.desc())
+        ).all()
+        return [r.model_dump() for r in rows]
+
 
 def submit_listing(
     employer_id: int,

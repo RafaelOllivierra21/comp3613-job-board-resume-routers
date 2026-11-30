@@ -1,0 +1,175 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Employer Home · Nexora{% endblock %}
+
+{% block subpage_content %}
+<div class="nx-page-header">
+  <div>
+    <h1>Employer Home</h1>
+    <p>Post listings and manage applicant status transitions.</p>
+  </div>
+</div>
+
+<div id="errorBanner" class="alert alert-danger d-none" role="alert"></div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="nx-card mb-4">
+      <h3 class="mb-3">Post a Listing</h3>
+      <form id="postListingForm">
+        <div class="mb-2">
+          <label for="title" class="form-label">Title</label>
+          <input id="title" type="text" class="form-control" required placeholder="Junior Software Developer">
+        </div>
+        <div class="mb-2">
+          <label for="company" class="form-label">Company</label>
+          <input id="company" type="text" class="form-control" required placeholder="Nexora">
+        </div>
+        <div class="mb-2">
+          <label for="description" class="form-label">Description</label>
+          <textarea id="description" class="form-control" rows="2" required></textarea>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label for="applyMode" class="form-label">Apply Mode</label>
+            <select id="applyMode" class="form-select">
+              <option value="collect">On-Platform</option>
+              <option value="external">External</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="deadline" class="form-label">Deadline</label>
+            <input id="deadline" type="date" class="form-control" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="externalUrl" class="form-label">External URL (if External)</label>
+          <input id="externalUrl" type="url" class="form-control" placeholder="https://...">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Post Listing</button>
+      </form>
+    </div>
+
+    <h3 class="mb-3">My Listings</h3>
+    <div id="myListings" class="d-flex flex-column gap-3"></div>
+  </div>
+
+  <div class="col-lg-7">
+    <h3 id="applicantsTitle" class="mb-3">Applicants</h3>
+    <div id="applicantsList">
+      <div class="nx-empty">Click "View Applicants" on one of your listings.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeListingId = null;
+
+  async function loadMyListings() {
+    const data = await NX.api("/api/employer/listings");
+    const listings = data.listings || [];
+    const el = document.getElementById("myListings");
+
+    if (!listings.length) {
+      el.innerHTML = '<div class="nx-empty">No listings posted yet.</div>';
+      return;
+    }
+
+    el.innerHTML = listings.map(job => `
+      <div class="nx-card">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <div class="nx-card-title">${NX.escapeHtml(job.title)}</div>
+          ${NX.badge(job.status)}
+        </div>
+        <div class="nx-muted small mb-2">${NX.escapeHtml(job.company)} · Deadline: ${NX.escapeHtml(job.deadline)}</div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="loadApplicants(${job.id}, '${NX.escapeHtml(job.title)}')">
+          View Applicants
+        </button>
+      </div>
+    `).join("");
+
+    if (activeListingId === null) {
+      loadApplicants(listings[0].id, listings[0].title);
+    }
+  }
+
+  async function loadApplicants(listingId, title) {
+    activeListingId = listingId;
+    if (title) {
+      document.getElementById("applicantsTitle").textContent = `Applicants · ${title}`;
+    }
+    const el = document.getElementById("applicantsList");
+
+    try {
+      const data = await NX.api(`/api/listings/${listingId}/applicants`);
+      const applicants = data.applicants || [];
+
+      if (!applicants.length) {
+        el.innerHTML = '<div class="nx-empty">No applicants for this listing yet.</div>';
+        return;
+      }
+
+      el.innerHTML = applicants.map(app => `
+        <div class="nx-card mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>Application #${app.id} (Graduate #${app.graduate_id})</strong>
+            ${NX.badge(app.status)}
+          </div>
+          <p class="small mb-1"><strong>Cover Letter:</strong> ${NX.escapeHtml(app.cover_letter)}</p>
+          <p class="small nx-muted mb-3"><strong>Resume:</strong> ${NX.escapeHtml(app.resume_text || "—")}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="moveApplication(${app.id}, 'mark_reviewed')">Review</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="moveApplication(${app.id}, 'shortlist')">Shortlist</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="moveApplication(${app.id}, 'reject')">Reject</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="moveApplication(${app.id}, 'hire')">Hire</button>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      el.innerHTML = `<div class="alert alert-danger">${NX.escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function moveApplication(appId, action) {
+    const banner = document.getElementById("errorBanner");
+    banner.classList.add("d-none");
+
+    try {
+      const res = await NX.api(`/api/applications/${appId}/transition`, {
+        method: "POST",
+        body: { action: action },
+      });
+      NX.toast("Updated", `Application #${appId} is now ${res.application.status}.`, "success");
+      await loadApplicants(activeListingId);
+    } catch (err) {
+      banner.textContent = `HTTP ${err.status}: ${err.message}`;
+      banner.classList.remove("d-none");
+      NX.toast(`Not Allowed (${err.status})`, err.message, "danger");
+    }
+  }
+
+  document.getElementById("postListingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const externalUrl = document.getElementById("externalUrl").value.trim();
+    try {
+      await NX.api("/api/employer/listings", {
+        method: "POST",
+        body: {
+          title: document.getElementById("title").value,
+          company: document.getElementById("company").value,
+          description: document.getElementById("description").value,
+          apply_mode: document.getElementById("applyMode").value,
+          deadline: document.getElementById("deadline").value,
+          external_url: externalUrl || null,
+        },
+      });
+      e.target.reset();
+      NX.toast("Listing Posted", "Submitted as pending for admin approval.", "success");
+      await loadMyListings();
+    } catch (err) {
+      NX.toast(`Error (${err.status})`, err.message, "danger");
+    }
+  });
+
+  loadMyListings();
+</script>
+{% endblock %}
