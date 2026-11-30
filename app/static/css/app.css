@@ -1,19 +1,66 @@
+/*
+ * Nexora design system — shared by every page.
+ * Palette: Indigo #635BFF, Violet #8B5CF6, Midnight #111827, White, Off-white #FAFAFC,
+ * Light grey #E5E7EB, Muted grey #6B7280. Font: Geist.
+ *
+ * Sections: tokens · base · Bootstrap overrides · components · landing · auth · app shell.
+ * The legacy class names (.landing*, .auth-*, .app-*) and --brand-* variables are kept
+ * so existing templates keep working.
+ */
+
 :root {
-  --brand-name: "HireBoard";
-  --brand-bg: #0c1118;
-  --brand-surface: #e7edf4;
-  --brand-ink: #121820;
-  --brand-muted: #5c6b7a;
-  --brand-accent: #c8f135;
-  --brand-accent-ink: #10160a;
-  --brand-accent-2: #3f6f9a;
-  --brand-sidebar: #121820;
-  --brand-sidebar-text: #a8b6c4;
-  --brand-font-display: "Syne", "Segoe UI", sans-serif;
-  --brand-font-body: "Instrument Sans", "Segoe UI", sans-serif;
-  --brand-radius: 0.35rem;
+  /* Nexora tokens */
+  --nx-indigo: #635bff;
+  --nx-indigo-hover: #554bf0;
+  --nx-violet: #8b5cf6;
+  --nx-midnight: #111827;
+  --nx-white: #ffffff;
+  --nx-bg: #fafafc;
+  --nx-border: #e5e7eb;
+  --nx-muted: #6b7280;
+  --nx-indigo-tint: #eef0ff;
+  --nx-gradient: linear-gradient(135deg, var(--nx-indigo), var(--nx-violet));
+  --nx-font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --nx-radius-btn: 8px;
+  --nx-radius-input: 10px;
+  --nx-radius-card: 12px;
+  --nx-radius-modal: 16px;
+  --nx-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --nx-shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
+  --nx-focus: 0 0 0 3px rgba(99, 91, 255, 0.22);
+
+  /* Legacy aliases (HireBoard-era names) remapped to Nexora values */
+  --brand-name: "Nexora";
+  --brand-bg: var(--nx-bg);
+  --brand-surface: var(--nx-white);
+  --brand-ink: var(--nx-midnight);
+  --brand-muted: var(--nx-muted);
+  --brand-accent: var(--nx-indigo);
+  --brand-accent-ink: #ffffff;
+  --brand-accent-2: var(--nx-violet);
+  --brand-sidebar: var(--nx-white);
+  --brand-sidebar-text: var(--nx-muted);
+  --brand-font-display: var(--nx-font);
+  --brand-font-body: var(--nx-font);
+  --brand-radius: var(--nx-radius-btn);
+
+  /* Bootstrap variables */
+  --bs-body-font-family: var(--nx-font);
+  --bs-body-font-size: 0.9375rem;
+  --bs-body-color: var(--nx-midnight);
+  --bs-body-bg: var(--nx-bg);
+  --bs-secondary-color: var(--nx-muted);
+  --bs-border-color: var(--nx-border);
+  --bs-link-color: var(--nx-indigo);
+  --bs-link-color-rgb: 99, 91, 255;
+  --bs-link-hover-color: var(--nx-indigo-hover);
+  --bs-link-hover-color-rgb: 85, 75, 240;
+  --bs-primary: var(--nx-indigo);
+  --bs-primary-rgb: 99, 91, 255;
+  --bs-heading-color: var(--nx-midnight);
 }
 
+/* —— Base —— */
 *,
 *::before,
 *::after {
@@ -26,30 +73,294 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--brand-font-body);
-  color: var(--brand-ink);
-  background: var(--brand-bg);
+  font-family: var(--nx-font);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--nx-midnight);
+  background: var(--nx-bg);
+  -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--nx-font);
+  color: var(--nx-midnight);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+h3 { font-size: 1.25rem; }
+h4,
+h5 { font-size: 1.125rem; }
+
 a {
-  color: inherit;
+  color: var(--nx-indigo);
+}
+
+a:hover {
+  color: var(--nx-indigo-hover);
 }
 
 .brand-wordmark {
-  font-family: var(--brand-font-display);
+  font-family: var(--nx-font);
   font-weight: 700;
   letter-spacing: -0.04em;
 }
+
+:focus-visible {
+  outline: 2px solid var(--nx-indigo);
+  outline-offset: 2px;
+}
+
+/* —— Type helpers —— */
+.nx-hero-title { font-size: clamp(2.75rem, 7vw, 4rem); line-height: 1.04; font-weight: 700; letter-spacing: -0.04em; }
+.nx-section-title { font-size: clamp(2rem, 3.5vw, 2.5rem); line-height: 1.15; font-weight: 600; }
+.nx-card-title { font-size: 1.125rem; font-weight: 600; margin: 0 0 0.25rem; }
+.nx-muted { color: var(--nx-muted); }
+.nx-label,
+.form-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--nx-midnight);
+  margin-bottom: 0.35rem;
+}
+.nx-gradient-text {
+  background: var(--nx-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* —— Icons (Lucide, 18–20px) —— */
+svg.lucide,
+.nx-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+svg.lucide.nx-icon-20,
+.nx-icon-20 { width: 20px; height: 20px; }
+
+/* —— Buttons —— */
+.btn {
+  font-family: var(--nx-font);
+  font-weight: 500;
+  border-radius: var(--nx-radius-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.btn-lg { font-size: 1rem; padding: 0.65rem 1.25rem; border-radius: var(--nx-radius-btn); }
+.btn-sm { font-size: 0.8125rem; border-radius: var(--nx-radius-btn); }
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--nx-indigo);
+  --bs-btn-border-color: var(--nx-indigo);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--nx-indigo-hover);
+  --bs-btn-hover-border-color: var(--nx-indigo-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #4b42e0;
+  --bs-btn-active-border-color: #4b42e0;
+  --bs-btn-focus-shadow-rgb: 99, 91, 255;
+  --bs-btn-disabled-bg: var(--nx-indigo);
+  --bs-btn-disabled-border-color: var(--nx-indigo);
+}
+
+/* Secondary: white surface with a grey border */
+.btn-secondary,
+.btn-outline-secondary {
+  --bs-btn-color: var(--nx-midnight);
+  --bs-btn-bg: var(--nx-white);
+  --bs-btn-border-color: var(--nx-border);
+  --bs-btn-hover-color: var(--nx-midnight);
+  --bs-btn-hover-bg: #f3f4f6;
+  --bs-btn-hover-border-color: #d1d5db;
+  --bs-btn-active-color: var(--nx-midnight);
+  --bs-btn-active-bg: #eceef1;
+  --bs-btn-active-border-color: #d1d5db;
+  --bs-btn-focus-shadow-rgb: 99, 91, 255;
+  --bs-btn-disabled-color: var(--nx-muted);
+  --bs-btn-disabled-bg: var(--nx-white);
+  --bs-btn-disabled-border-color: var(--nx-border);
+}
+
+/* —— Form controls —— */
+.form-control,
+.form-select {
+  font-family: var(--nx-font);
+  background-color: var(--nx-white);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-input);
+  padding: 0.6rem 0.8rem;
+  color: var(--nx-midnight);
+}
+
+.form-control::placeholder { color: #9ca3af; }
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--nx-white);
+  border-color: var(--nx-indigo);
+  box-shadow: var(--nx-focus);
+  color: var(--nx-midnight);
+}
+
+.form-check-input:checked {
+  background-color: var(--nx-indigo);
+  border-color: var(--nx-indigo);
+}
+
+/* —— Cards —— */
+.card,
+.nx-card {
+  background: var(--nx-white);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-card);
+  box-shadow: var(--nx-shadow-sm);
+}
+
+.nx-card { padding: 1.25rem; }
+
+/* —— Modals —— */
+.modal-content {
+  background: var(--nx-white);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-modal);
+  box-shadow: var(--nx-shadow-md);
+}
+.modal-header,
+.modal-footer { border-color: var(--nx-border); }
+
+/* —— Alerts / toasts —— */
+.alert {
+  border-radius: var(--nx-radius-input);
+  font-size: 0.875rem;
+}
+
+.toast {
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-card);
+  box-shadow: var(--nx-shadow-md);
+  font-size: 0.875rem;
+  overflow: hidden;
+}
+.toast .toast-header { background: var(--nx-white); border-bottom-color: var(--nx-border); }
+.toast.nx-toast-success { border-left: 4px solid #16a34a; }
+.toast.nx-toast-danger { border-left: 4px solid #dc2626; }
+.toast.nx-toast-warning { border-left: 4px solid #d97706; }
+.toast.nx-toast-info { border-left: 4px solid var(--nx-indigo); }
+
+/* —— Tables —— */
+.nx-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+.nx-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--nx-muted);
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--nx-border);
+}
+.nx-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--nx-border);
+  vertical-align: middle;
+}
+.nx-table tr:last-child td { border-bottom: 0; }
+
+/* —— Badges (soft tinted backgrounds) —— */
+.nx-badge,
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+/* Application states */
+.nx-badge-submitted { background: #eef0ff; color: #4338ca; }
+.nx-badge-reviewed { background: #e0f2fe; color: #0369a1; }
+.nx-badge-shortlisted { background: #f3e8ff; color: #6d28d9; }
+.nx-badge-rejected { background: #fee2e2; color: #b91c1c; }
+.nx-badge-hired { background: #dcfce7; color: #15803d; }
+/* Listing states */
+.nx-badge-pending { background: #fef3c7; color: #b45309; }
+.nx-badge-published { background: #dcfce7; color: #15803d; }
+
+/* Role badges (nav) */
+.role-admin { background: #f3e8ff; color: #6d28d9; }
+.role-employer { background: #eef0ff; color: #4338ca; }
+.role-graduate { background: #dcfce7; color: #15803d; }
+
+/* —— Page furniture for feature pages —— */
+.nx-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.nx-page-header h1 { margin: 0 0 0.25rem; }
+.nx-page-header p { margin: 0; color: var(--nx-muted); }
+
+.nx-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--nx-muted);
+  border: 1px dashed var(--nx-border);
+  border-radius: var(--nx-radius-card);
+  background: var(--nx-white);
+}
+
+/* Brand lockup: mark + wordmark */
+.nx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--nx-midnight);
+}
+.nx-brand:hover { color: var(--nx-midnight); }
+.nx-brand img { width: 28px; height: 28px; display: block; }
+.nx-brand .brand-wordmark { font-size: 1.25rem; color: var(--nx-midnight); }
 
 /* —— Landing —— */
 .landing {
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  color: var(--brand-surface);
+  color: var(--nx-midnight);
   background:
-    linear-gradient(115deg, rgba(12, 17, 24, 0.92) 0%, rgba(12, 17, 24, 0.55) 48%, rgba(12, 17, 24, 0.88) 100%),
-    linear-gradient(180deg, #1a2430 0%, #0c1118 100%);
+    radial-gradient(60rem 30rem at 85% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 10%, rgba(99, 91, 255, 0.12), transparent 60%),
+    var(--nx-bg);
   position: relative;
   overflow: hidden;
 }
@@ -62,7 +373,7 @@ a {
     repeating-linear-gradient(
       -28deg,
       transparent 0 46px,
-      rgba(200, 241, 53, 0.07) 46px 48px
+      rgba(99, 91, 255, 0.05) 46px 48px
     );
   transform: translateX(-8%);
   animation: slash-drift 16s ease-in-out infinite alternate;
@@ -76,8 +387,7 @@ a {
   bottom: 0;
   z-index: 0;
   width: min(42vw, 520px);
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--brand-accent-2) 55%, #0c1118), #0c1118 70%);
+  background: linear-gradient(160deg, rgba(99, 91, 255, 0.16), rgba(139, 92, 246, 0.08) 70%);
   clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
   animation: panel-in 0.9s ease-out both;
   pointer-events: none;
@@ -98,8 +408,8 @@ a {
 }
 
 .landing-nav .brand-wordmark {
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-  color: var(--brand-surface);
+  font-size: clamp(1.35rem, 2.4vw, 1.6rem);
+  color: var(--nx-midnight);
   text-decoration: none;
 }
 
@@ -114,24 +424,24 @@ a {
   flex-direction: column;
   justify-content: center;
   padding: clamp(2rem, 8vh, 5rem) clamp(1.25rem, 4vw, 3rem) 3rem;
-  max-width: 40rem;
+  max-width: 42rem;
   animation: hero-rise 0.8s ease-out both;
 }
 
 .landing-hero .brand-wordmark {
-  font-size: clamp(3.2rem, 10vw, 5.8rem);
-  line-height: 0.92;
+  font-size: clamp(3.5rem, 8vw, 4rem);
+  line-height: 1;
   margin: 0 0 1.1rem;
-  color: #f5f8fc;
+  color: var(--nx-midnight);
   opacity: 1;
 }
 
 .landing-lead {
-  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--brand-surface) 78%, transparent);
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--nx-muted);
   margin: 0 0 2rem;
-  max-width: 28rem;
+  max-width: 30rem;
 }
 
 .landing-cta {
@@ -144,47 +454,51 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1.35rem;
-  border-radius: var(--brand-radius);
-  font-weight: 650;
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--nx-radius-btn);
+  font-weight: 500;
   text-decoration: none;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-landing:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .btn-landing-primary {
-  background: var(--brand-accent);
-  color: var(--brand-accent-ink);
+  background: var(--nx-indigo);
+  color: #fff;
 }
 
 .btn-landing-primary:hover {
-  background: color-mix(in srgb, var(--brand-accent) 88%, #fff);
-  color: var(--brand-accent-ink);
+  background: var(--nx-indigo-hover);
+  color: #fff;
 }
 
 .btn-landing-ghost {
-  background: transparent;
-  color: var(--brand-surface);
-  border-color: color-mix(in srgb, var(--brand-surface) 40%, transparent);
+  background: var(--nx-white);
+  color: var(--nx-midnight);
+  border-color: var(--nx-border);
 }
 
 .btn-landing-ghost:hover {
-  border-color: var(--brand-accent);
-  color: var(--brand-accent);
+  border-color: #d1d5db;
+  background: #f3f4f6;
+  color: var(--nx-midnight);
 }
 
 .landing-foot {
   padding: 1.25rem clamp(1.25rem, 4vw, 3rem) 1.75rem;
-  font-size: 0.85rem;
-  color: color-mix(in srgb, var(--brand-surface) 48%, transparent);
+  font-size: 0.8125rem;
+  color: var(--nx-muted);
 }
 
 .landing-foot code {
-  color: var(--brand-accent);
+  color: #4338ca;
+  background: var(--nx-indigo-tint);
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
   font-size: 0.8rem;
 }
 
@@ -207,6 +521,7 @@ a {
   .landing-slash,
   .landing-panel,
   .landing-hero,
+  .app-main,
   .btn-landing:hover {
     animation: none;
     transform: none;
@@ -221,123 +536,151 @@ a {
   justify-content: center;
   padding: 1.5rem;
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--brand-accent) 12%, transparent), transparent 40%),
-    linear-gradient(320deg, color-mix(in srgb, var(--brand-accent-2) 35%, transparent), transparent 45%),
-    var(--brand-bg);
+    radial-gradient(40rem 24rem at 90% 0%, rgba(139, 92, 246, 0.14), transparent 60%),
+    radial-gradient(40rem 24rem at 0% 100%, rgba(99, 91, 255, 0.12), transparent 60%),
+    var(--nx-bg);
 }
 
 .auth-panel {
   width: min(420px, 100%);
-  background: var(--brand-surface);
-  color: var(--brand-ink);
-  border-radius: var(--brand-radius);
+  background: var(--nx-white);
+  color: var(--nx-midnight);
+  border-radius: var(--nx-radius-card);
   padding: 2rem 1.75rem;
-  border: 1px solid color-mix(in srgb, var(--brand-ink) 10%, transparent);
+  border: 1px solid var(--nx-border);
+  box-shadow: var(--nx-shadow-md);
 }
 
 .auth-panel .brand-wordmark {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   margin-bottom: 0.25rem;
-  color: var(--brand-ink);
+  color: var(--nx-midnight);
 }
 
 .auth-panel .auth-tagline {
-  color: var(--brand-muted);
+  color: var(--nx-muted);
   margin-bottom: 1.5rem;
-}
-
-.auth-panel .btn-primary {
-  background: var(--brand-accent);
-  border-color: var(--brand-accent);
-  color: var(--brand-accent-ink);
-  font-weight: 650;
-}
-
-.auth-panel .btn-primary:hover {
-  background: color-mix(in srgb, var(--brand-accent) 88%, #000);
-  border-color: color-mix(in srgb, var(--brand-accent) 88%, #000);
-  color: var(--brand-accent-ink);
-}
-
-.auth-panel .btn-outline-secondary {
-  color: var(--brand-ink);
-  border-color: color-mix(in srgb, var(--brand-ink) 25%, transparent);
 }
 
 .auth-back {
   display: inline-block;
   margin-bottom: 1rem;
-  font-size: 0.9rem;
-  color: var(--brand-muted);
+  font-size: 0.875rem;
+  color: var(--nx-muted);
   text-decoration: none;
 }
 
 .auth-back:hover {
-  color: var(--brand-accent-2);
+  color: var(--nx-indigo);
 }
+
+/* Centered "state" panels (401, empty/error screens) */
+.nx-state { text-align: center; }
+.nx-state .nx-brand { margin-bottom: 1.5rem; }
+.nx-state-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--nx-indigo-tint);
+  color: var(--nx-indigo);
+}
+.nx-state-icon svg.lucide { width: 26px; height: 26px; }
+.nx-state h1 { font-size: 1.5rem; margin: 0 0 0.4rem; }
+.nx-state p { color: var(--nx-muted); margin: 0 0 1.5rem; }
 
 /* —— App shell —— */
 .app-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--brand-surface);
-  color: var(--brand-ink);
+  background: var(--nx-bg);
+  color: var(--nx-midnight);
 }
 
 .app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem clamp(1rem, 3vw, 2rem);
-  background: var(--brand-sidebar);
-  color: var(--brand-surface);
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: var(--nx-white);
+  color: var(--nx-midnight);
+  border-bottom: 1px solid var(--nx-border);
 }
 
 .app-topbar .brand-wordmark {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   text-decoration: none;
-  color: var(--brand-accent);
+  color: var(--nx-midnight);
 }
 
 .app-topnav {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.35rem 0.9rem;
   flex-wrap: wrap;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
-.app-topnav a {
+.app-topnav a:not(.btn) {
   text-decoration: none;
-  color: var(--brand-sidebar-text);
+  color: var(--nx-muted);
+  font-weight: 500;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--nx-radius-btn);
 }
 
-.app-topnav a:hover,
+.app-topnav a:not(.btn):hover {
+  color: var(--nx-midnight);
+  background: #f3f4f6;
+}
+
 .app-topnav a.is-active {
-  color: var(--brand-accent);
+  color: var(--nx-indigo);
+  background: var(--nx-indigo-tint);
+}
+
+.app-username {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--nx-midnight);
+  font-weight: 500;
 }
 
 .app-main {
   flex: 1;
   padding: clamp(1.25rem, 3vw, 2rem);
-  max-width: 920px;
+  max-width: 1120px;
   width: 100%;
   margin: 0 auto;
   animation: hero-rise 0.45s ease-out both;
 }
 
 .app-main h1 {
-  font-family: var(--brand-font-display);
-  letter-spacing: -0.03em;
   margin: 0 0 0.5rem;
 }
 
 .app-main p {
-  color: var(--brand-muted);
+  color: var(--nx-muted);
   margin: 0 0 1.25rem;
   max-width: 40rem;
+}
+
+.app-main code,
+.auth-panel code {
+  color: #4338ca;
+  background: var(--nx-indigo-tint);
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85em;
 }
 
 .app-actions {
@@ -348,16 +691,34 @@ a {
 
 .app-actions a {
   display: inline-flex;
-  padding: 0.65rem 1rem;
-  border-radius: var(--brand-radius);
+  align-items: center;
+  padding: 0.55rem 1rem;
+  border-radius: var(--nx-radius-btn);
   text-decoration: none;
-  font-weight: 600;
-  background: var(--brand-ink);
-  color: var(--brand-surface);
+  font-weight: 500;
+  background: var(--nx-indigo);
+  color: #fff;
+  border: 1px solid var(--nx-indigo);
+}
+
+.app-actions a:hover {
+  background: var(--nx-indigo-hover);
+  border-color: var(--nx-indigo-hover);
+  color: #fff;
 }
 
 .app-actions a.secondary {
-  background: transparent;
-  color: var(--brand-ink);
-  border: 1px solid color-mix(in srgb, var(--brand-ink) 25%, transparent);
+  background: var(--nx-white);
+  color: var(--nx-midnight);
+  border: 1px solid var(--nx-border);
+}
+
+.app-actions a.secondary:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: var(--nx-midnight);
+}
+
+@media (max-width: 575.98px) {
+  .app-topnav { width: 100%; }
 }
