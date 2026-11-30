@@ -77,6 +77,13 @@ def pending(user: AuthDep) -> dict[str, Any]:
     return {"listings": listings.list_pending_for_admin()}
 
 
+@router.get("/employer/listings")
+def my_employer_listings(user: AuthDep) -> dict[str, Any]:
+    if user.role != "employer":
+        raise HTTPException(status_code=403, detail="employers only")
+    return {"listings": listings.list_listings_for_employer(user.id)}
+
+
 @router.post("/employer/listings")
 def submit_listing(body: ListingBody, user: AuthDep) -> dict[str, Any]:
     result = listings.submit_listing(
