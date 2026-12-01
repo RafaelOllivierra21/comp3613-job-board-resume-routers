@@ -38,8 +38,8 @@ def db_engine(monkeypatch):
 @pytest.fixture
 def seed_data(db_engine):
     today = datetime.now(timezone.utc).date()
-    tomorrow = (today + timedelta(days=1)).isoformat()
-    yesterday = (today - timedelta(days=1)).isoformat()
+    tomorrow = (today + timedelta(days=2)).isoformat()
+    yesterday = (today - timedelta(days=2)).isoformat()
     with Session(db_engine) as session:
         admin = User(
             username="admin1",
