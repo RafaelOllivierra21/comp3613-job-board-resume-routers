@@ -216,14 +216,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function downloadJson(payload, listingId) {
-    const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], {
-      type: "application/json",
-    });
+  function downloadCsv(blob, listingId) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `nexora-applicants-${listingId}.json`;
+    link.download = `applicants-${listingId}.csv`;
     document.body.append(link);
     link.click();
     link.remove();
@@ -237,6 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
   exportForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const listingId = exportListing.value;
+
     if (!listingId) {
       setStatus(exportStatus, "Select a job listing before exporting applicants.", "error");
       return;
@@ -247,19 +245,29 @@ document.addEventListener("DOMContentLoaded", () => {
     setStatus(exportStatus, "Retrieving applicants…", "loading");
 
     try {
-      const payload = await requestJson(
+      const response = await fetch(
         `/api/admin/listings/${encodeURIComponent(listingId)}/export`,
+        { credentials: "same-origin" },
       );
-      if (payload.format !== "json" || !Array.isArray(payload.package)) {
-        throw new Error("The applicant export response has an unexpected format.");
+
+      if (!response.ok) {
+        const text = await response.text();
+        let detail = `Request failed (HTTP ${response.status}).`;
+
+        try {
+          const payload = text ? JSON.parse(text) : {};
+          detail = payload.detail || payload.error || detail;
+        } catch {
+          // Keep the default error message.
+        }
+
+        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
       }
 
-      downloadJson(payload, listingId);
-      setStatus(
-        exportStatus,
-        `Downloaded ${payload.package.length} applicant record${payload.package.length === 1 ? "" : "s"}.`,
-        "success",
-      );
+      const blob = await response.blob();
+      downloadCsv(blob, listingId);
+
+      setStatus(exportStatus, "Applicant CSV downloaded successfully.", "success");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to export applicants.";
       setStatus(exportStatus, message, "error");
@@ -271,6 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadPendingListings().then(({ listings, error }) => loadExportOptions(listings, error));
 });
+
 /*
  * Nexora shared UI helpers — exposed as the global `NX`.
  *

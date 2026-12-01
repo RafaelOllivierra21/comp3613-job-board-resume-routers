@@ -6,6 +6,9 @@ and every other route except /api/jobs takes the acting user from it.
 
 from __future__ import annotations
 
+import csv
+import io
+
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response
@@ -143,13 +146,35 @@ def applicants(listing_id: int, user: AuthDep) -> dict[str, Any]:
 
 
 @router.get("/admin/listings/{listing_id}/export")
-def export(listing_id: int, user: AuthDep) -> dict[str, Any]:
+def export(listing_id: int, user: AuthDep) -> Response:
     result = applications.export_applicants(user.id, listing_id)
     if not result.get("ok"):
         raise HTTPException(
             status_code=result.get("status_code", 403), detail=result.get("error")
         )
-    return result
+
+    output = io.StringIO(newline="")
+    fieldnames = [
+        "id",
+        "listing_id",
+        "graduate_id",
+        "cover_letter",
+        "resume_text",
+        "state_name",
+        "status",
+    ]
+
+    writer = csv.DictWriter(output, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(result["package"])
+
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="applicants-{listing_id}.csv"'
+        },
+    )
 
 
 @router.post("/applications/{application_id}/transition")
