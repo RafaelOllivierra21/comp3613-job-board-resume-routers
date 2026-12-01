@@ -81,7 +81,7 @@
           ${NX.badge(job.status)}
         </div>
         <div class="nx-muted small mb-2">${NX.escapeHtml(job.company)} · Deadline: ${NX.escapeHtml(job.deadline)}</div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="loadApplicants(${job.id}, '${NX.escapeHtml(job.title)}')">
+        <button type="button" class="btn btn-secondary btn-sm" data-view-applicants="${Number(job.id)}" data-listing-title="${NX.escapeHtml(job.title)}">
           View Applicants
         </button>
       </div>
@@ -171,6 +171,15 @@
     } catch (err) {
       NX.toast(`Error (${err.status})`, err.message, "danger");
     }
+  });
+
+  // One delegated listener for every "View Applicants" button. Values come from
+  // data-* attributes (read back as plain strings), never from inline JS, so a
+  // listing title cannot break out into script.
+  document.getElementById("myListings").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-view-applicants]");
+    if (!button) return;
+    loadApplicants(Number(button.dataset.viewApplicants), button.dataset.listingTitle);
   });
 
   loadMyListings();
