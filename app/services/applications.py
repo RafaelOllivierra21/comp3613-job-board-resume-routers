@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Any
 
 from sqlmodel import Session, select
@@ -12,6 +11,7 @@ from app.models.application import Application
 from app.models.listing import Listing
 from app.services.board_auth import get_user
 from app.services.lifecycle import ACTIONS, apply_action
+from app.services import listings
 from app.services.listings import ELIGIBLE_PROGRAMMES
 from app.services.states import InvalidTransition
 
@@ -42,7 +42,7 @@ def apply(
             return {"ok": False, "error": "listing not found", "status_code": 404}
         if listing.status != "published":
             return {"ok": False, "error": "listing is not open for applications"}
-        if listing.deadline < date.today().isoformat():
+        if listing.deadline < listings.today_iso():
             return {"ok": False, "error": "listing deadline has passed"}
         if listing.apply_mode == "external":
             return {

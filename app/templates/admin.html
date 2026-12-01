@@ -361,7 +361,7 @@
         <button class="admin-button admin-export__button" type="submit" data-export-button disabled>
           Export applicants
         </button>
-        <p class="admin-export__note">Applicant data is downloaded as a JSON file.</p>
+        <p class="admin-export__note">Applicant data is downloaded as a CSV file.</p>
       </form>
       <div class="admin-status" data-export-status role="status" aria-live="polite"></div>
     </section>
@@ -370,5 +370,4 @@
 {% endblock %}
 
 {% block subpage_scripts %}
-<script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 {% endblock %}

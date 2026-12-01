@@ -36,9 +36,19 @@ def subscribe(graduate_id: int) -> dict[str, Any]:
     return {"ok": True}
 
 
+def today_iso() -> str:
+    """Today's date (UTC) as YYYY-MM-DD.
+
+    The one deadline rule for the job board. Both the graduate job list and apply use it,
+    so a listing is open to apply for exactly the days it shows in the list. The deadline
+    day itself is still open.
+    """
+    return datetime.now(timezone.utc).date().isoformat()
+
+
 def list_jobs_for_graduates() -> list[dict[str, Any]]:
     """Only published listings whose deadline has not passed."""
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = today_iso()
     with Session(engine) as session:
         rows = session.exec(
             select(Listing)
