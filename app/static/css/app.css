@@ -1425,3 +1425,47 @@ svg.lucide.nx-icon-20,
 }
 
 .nx-doc-link svg.lucide { width: 16px; height: 16px; }
+
+/* Register: graduate or employer choice */
+.nx-role-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.nx-role-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.nx-role-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nx-role-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-input);
+  background: var(--nx-white);
+  font-weight: 500;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.nx-role-option span svg.lucide { width: 18px; height: 18px; color: var(--nx-indigo); margin-bottom: 0.2rem; }
+.nx-role-option small { color: var(--nx-muted); font-weight: 400; font-size: 0.75rem; }
+.nx-role-option:hover span { border-color: #c7c9ff; }
+
+.nx-role-option input:checked + span {
+  border-color: var(--nx-indigo);
+  background: var(--nx-indigo-tint);
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.15);
+}
+
+.nx-role-option input:focus-visible + span { outline: 2px solid var(--nx-indigo); outline-offset: 2px; }
+
+.nx-input-icon .form-select { padding-left: 2.5rem; padding-top: 0.7rem; padding-bottom: 0.7rem; }

@@ -50,6 +50,30 @@
               placeholder="you@example.com" required>
           </div>
         </div>
+        <fieldset class="mb-3">
+          <legend class="form-label">I am joining as</legend>
+          <div class="nx-role-pick">
+            <label class="nx-role-option">
+              <input type="radio" name="role" value="graduate" checked>
+              <span><i data-lucide="graduation-cap"></i>Graduate<small>Find and apply to roles</small></span>
+            </label>
+            <label class="nx-role-option">
+              <input type="radio" name="role" value="employer">
+              <span><i data-lucide="briefcase"></i>Employer<small>Post roles and hire</small></span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="mb-3" id="programmeField">
+          <label class="form-label" for="programme">Programme</label>
+          <div class="nx-input-icon">
+            <i data-lucide="book-open"></i>
+            <select class="form-select" id="programme" name="programme" required>
+              <option value="DCIT">Computing and Information Technology (DCIT)</option>
+              <option value="OTHER">Other programme</option>
+            </select>
+          </div>
+          <div class="form-text">Only DCIT graduates can apply to roles right now.</div>
+        </div>
         <div class="mb-4">
           <label class="form-label" for="password">Password</label>
           <div class="nx-input-icon">
@@ -73,6 +97,16 @@
 {% block external_js %}
 <script>
   (function () {
+    var programmeField = document.getElementById("programmeField");
+    var programme = document.getElementById("programme");
+    function syncRole() {
+      var isGraduate = document.querySelector('input[name="role"]:checked').value === "graduate";
+      programmeField.hidden = !isGraduate;
+      programme.disabled = !isGraduate;
+    }
+    document.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", syncRole); });
+    syncRole();
+
     document.querySelectorAll(".nx-pw-toggle").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var input = document.getElementById(btn.dataset.target);
