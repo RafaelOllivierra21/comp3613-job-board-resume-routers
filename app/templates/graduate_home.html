@@ -65,9 +65,13 @@
 
     listEl.innerHTML = jobs.map(job => {
       jobsMap[job.id] = job;
+      // Only render a link for http(s) URLs, so javascript:/data: URLs never become clickable.
+      const safeExternalUrl = /^https?:\/\//i.test(job.external_url || "");
       const badgeOrLink = job.apply_mode === "external"
-        ? `<a href="${NX.escapeHtml(job.external_url || "#")}" target="_blank" class="btn btn-secondary btn-sm">Apply Externally</a>`
-        : `<button type="button" class="btn btn-secondary btn-sm" onclick="pickJob(${job.id})">Select to Apply</button>`;
+        ? (safeExternalUrl
+            ? `<a href="${NX.escapeHtml(job.external_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Apply Externally</a>`
+            : `<span class="nx-muted small">External link unavailable</span>`)
+        :`<button type="button" class="btn btn-secondary btn-sm" onclick="pickJob(${job.id})">Select to Apply</button>`;
 
       return `
         <div class="nx-card">

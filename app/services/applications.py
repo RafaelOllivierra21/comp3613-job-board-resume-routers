@@ -49,6 +49,17 @@ def apply(
                 "ok": False,
                 "error": f"apply on the employer's site at {listing.external_url}",
             }
+        existing = session.exec(
+            select(Application.id)
+            .where(Application.graduate_id == graduate_id)
+            .where(Application.listing_id == listing_id)
+        ).first()
+        if existing is not None:
+            return {
+                "ok": False,
+                "error": "you have already applied to this listing",
+                "status_code": 409,
+            }
 
         application = Application(
             listing_id=listing_id,

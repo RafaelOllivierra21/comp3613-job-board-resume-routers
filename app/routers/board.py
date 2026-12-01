@@ -21,6 +21,16 @@ from app.utilities.security import access_token_cookie_kwargs, create_access_tok
 
 router = APIRouter(tags=["job-board"])
 
+# Characters that make Excel/Sheets treat a cell as a formula (CSV injection).
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(value: Any) -> Any:
+    """Neutralise spreadsheet formulas by prefixing risky strings with a quote."""
+    if isinstance(value, str) and value.startswith(_CSV_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
 
 class LoginBody(BaseModel):
     email: str
@@ -125,8 +135,9 @@ def apply(body: ApplyBody, user: AuthDep) -> dict[str, Any]:
         user.id, body.listing_id, body.cover_letter, body.resume_text
     )
     if not result.get("ok"):
-                raise HTTPException(
-            status_code=result.get("status_code", 400), detail=result.get("error"))
+        raise HTTPException(
+            status_code=result.get("status_code", 400), detail=result.get("error")
+        )
     return result
 
 
@@ -174,7 +185,10 @@ def export(listing_id: int, user: AuthDep, format: str = "json") -> dict[str, An
 
     writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
     writer.writeheader()
-    writer.writerows(result["package"])
+    writer.writerows(
+        {key: csv_safe(value) for key, value in row.items()}
+        for row in result["package"]
+    )
 
     return Response(
         content=output.getvalue(),
