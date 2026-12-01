@@ -1416,3 +1416,12 @@ svg.lucide.nx-icon-20,
   .nx-skeleton,
   .nx-role-card:hover { animation: none; transform: none; }
 }
+
+/* Resume and cover letter link buttons (graduate and employer homes) */
+.nx-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nx-doc-link svg.lucide { width: 16px; height: 16px; }
