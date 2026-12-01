@@ -117,7 +117,7 @@ def export_applicants(admin_id: int, listing_id: int) -> dict[str, Any]:
 
     return {
         "ok": True,
-        "format": "csv",
+        "format": "json",
         "package": result["applicants"],
     }
 

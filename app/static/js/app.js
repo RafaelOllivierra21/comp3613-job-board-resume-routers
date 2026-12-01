@@ -246,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(
-        `/api/admin/listings/${encodeURIComponent(listingId)}/export`,
+        `/api/admin/listings/${encodeURIComponent(listingId)}/export?format=csv`,
         { credentials: "same-origin" },
       );
 
@@ -448,6 +448,25 @@ document.addEventListener("DOMContentLoaded", () => {
     return '<span class="nx-badge' + (known ? " nx-badge-" + key : "") + '">' + escapeHtml(label) + "</span>";
   }
 
+  /* ---- document links ----------------------------------------------- */
+
+  /**
+   * HTML for a resume / cover letter value. A http(s) link becomes a button that opens
+   * in a new tab. Older applications that stored plain text still show that text.
+   */
+  function docLink(value, label, icon) {
+    var v = value === null || value === undefined ? "" : String(value).trim();
+    if (!v) return '<span class="nx-muted small">No ' + escapeHtml(label.toLowerCase()) + "</span>";
+    if (/^https?:\/\/\S+$/i.test(v)) {
+      return (
+        '<a class="btn btn-secondary btn-sm nx-doc-link" href="' + escapeHtml(v) +
+        '" target="_blank" rel="noopener noreferrer"><i data-lucide="' + escapeHtml(icon || "file-text") +
+        '"></i>' + escapeHtml(label) + "</a>"
+      );
+    }
+    return '<span class="small"><strong>' + escapeHtml(label) + ":</strong> " + escapeHtml(v) + "</span>";
+  }
+
   /* ---- icons -------------------------------------------------------- */
 
   function renderIcons() {
@@ -459,6 +478,7 @@ document.addEventListener("DOMContentLoaded", () => {
     api: api,
     toast: toast,
     badge: badge,
+    docLink: docLink,
     escapeHtml: escapeHtml,
     renderIcons: renderIcons,
   };

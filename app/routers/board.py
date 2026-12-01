@@ -145,13 +145,21 @@ def applicants(listing_id: int, user: AuthDep) -> dict[str, Any]:
     return result
 
 
-@router.get("/admin/listings/{listing_id}/export")
-def export(listing_id: int, user: AuthDep) -> Response:
+@router.get("/admin/listings/{listing_id}/export", response_model=None)
+def export(listing_id: int, user: AuthDep, format: str = "json") -> dict[str, Any] | Response:
+    """Applicant package for a listing.
+
+    JSON by default (the starter's response shape, kept for the regression tests).
+    ?format=csv returns the same rows as a CSV download for the admin dashboard.
+    """
     result = applications.export_applicants(user.id, listing_id)
     if not result.get("ok"):
         raise HTTPException(
             status_code=result.get("status_code", 403), detail=result.get("error")
         )
+
+    if format != "csv":
+        return result
 
     output = io.StringIO(newline="")
     fieldnames = [
@@ -164,7 +172,7 @@ def export(listing_id: int, user: AuthDep) -> Response:
         "status",
     ]
 
-    writer = csv.DictWriter(output, fieldnames=fieldnames)
+    writer = csv.DictWriter(output, fieldnames=fieldnames, extrasaction="ignore")
     writer.writeheader()
     writer.writerows(result["package"])
 

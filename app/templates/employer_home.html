@@ -114,8 +114,10 @@
             <strong>Application #${app.id} (Graduate #${app.graduate_id})</strong>
             ${NX.badge(app.status)}
           </div>
-          <p class="small mb-1"><strong>Cover Letter:</strong> ${NX.escapeHtml(app.cover_letter)}</p>
-          <p class="small nx-muted mb-3"><strong>Resume:</strong> ${NX.escapeHtml(app.resume_text || "—")}</p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            ${NX.docLink(app.resume_text, "View resume", "file-user")}
+            ${NX.docLink(app.cover_letter, "View cover letter", "file-text")}
+          </div>
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn btn-secondary btn-sm" onclick="moveApplication(${app.id}, 'mark_reviewed')">Review</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="moveApplication(${app.id}, 'shortlist')">Shortlist</button>
@@ -124,6 +126,7 @@
           </div>
         </div>
       `).join("");
+      NX.renderIcons();
     } catch (err) {
       el.innerHTML = `<div class="alert alert-danger">${NX.escapeHtml(err.message)}</div>`;
     }
