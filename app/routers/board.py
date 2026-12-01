@@ -78,6 +78,16 @@ def subscribe(user: AuthDep) -> dict[str, Any]:
     return result
 
 
+@router.get("/graduates/notifications")
+def my_notifications(user: AuthDep) -> dict[str, Any]:
+    result = listings.list_notifications(user.id)
+    if not result.get("ok"):
+        raise HTTPException(
+            status_code=result.get("status_code", 400), detail=result.get("error")
+        )
+    return result
+
+
 @router.get("/jobs")
 def jobs() -> dict[str, Any]:
     return {"jobs": listings.list_jobs_for_graduates()}

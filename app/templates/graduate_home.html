@@ -20,6 +20,11 @@
 
   <div class="col-lg-5">
     <div class="nx-card mb-4">
+      <h3 class="mb-3"><i data-lucide="bell"></i> Notifications</h3>
+      <div id="notificationsList"><div class="nx-muted small">Loading notifications...</div></div>
+    </div>
+
+    <div class="nx-card mb-4">
       <h3 class="mb-3">Apply to a Job</h3>
       <form id="applyForm">
         <div class="mb-3">
@@ -144,10 +149,48 @@
     }
   });
 
+  function showSubscribed(subscribed) {
+    const btn = document.getElementById("subscribeBtn");
+    btn.disabled = subscribed;
+    btn.innerHTML = subscribed
+      ? '<i data-lucide="bell-ring"></i> Subscribed'
+      : '<i data-lucide="bell"></i> Subscribe to Alerts';
+  }
+
+  async function loadNotifications() {
+    const listEl = document.getElementById("notificationsList");
+    let data;
+    try {
+      data = await NX.api("/api/graduates/notifications");
+    } catch (err) {
+      listEl.innerHTML = `<div class="nx-muted small">Could not load notifications (${NX.escapeHtml(err.message)}).</div>`;
+      return;
+    }
+    const items = data.notifications || [];
+    showSubscribed(data.subscribed);
+
+    let html = "";
+    if (!data.subscribed) {
+      html += '<div class="nx-muted small mb-2">Subscribe to get alerts when new jobs are published.</div>';
+    }
+    if (items.length) {
+      html += '<div style="max-height: 16rem; overflow-y: auto;">' + items.map(n => `
+        <div class="d-flex gap-2 align-items-start py-2 border-top">
+          <i data-lucide="briefcase" class="nx-muted flex-shrink-0"></i>
+          <span class="small">${NX.escapeHtml(n.message)}</span>
+        </div>`).join("") + "</div>";
+    } else if (data.subscribed) {
+      html += '<div class="nx-muted small">No notifications yet. New jobs will show up here once they are published.</div>';
+    }
+    listEl.innerHTML = html;
+    NX.renderIcons();
+  }
+
   document.getElementById("subscribeBtn").addEventListener("click", async () => {
     try {
       await NX.api("/api/graduates/subscribe", { method: "POST" });
       NX.toast("Subscribed", "You will be notified of new job listings.", "success");
+      await loadNotifications();
     } catch (err) {
       NX.toast(`Error (${err.status})`, err.message, "danger");
     }
@@ -155,6 +198,7 @@
 
   (async () => {
     await loadJobs();
+    await loadNotifications();
     await loadApplications();
   })();
 </script>

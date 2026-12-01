@@ -64,6 +64,37 @@ def subscribe(graduate_id: int) -> dict[str, Any]:
     return {"ok": True}
 
 
+_TAG_RE = re.compile(r"\s*\(listing #\d+\)$")
+
+
+def list_notifications(graduate_id: int) -> dict[str, Any]:
+    """The graduate's own job alerts, newest first, plus whether they are subscribed.
+
+    Read only. There is no timestamp column, so newest first means highest id first.
+    The internal "(listing #id)" tag that _notify() uses to avoid repeats is removed
+    from the text shown to the graduate.
+    """
+    user = get_user(graduate_id)
+    if not user or user["role"] != "graduate":
+        return {"ok": False, "error": "graduates only", "status_code": 403}
+    with Session(engine) as session:
+        subscribed = (
+            session.exec(
+                select(Subscription).where(Subscription.graduate_id == graduate_id)
+            ).one_or_none()
+            is not None
+        )
+        rows = session.exec(
+            select(Notification)
+            .where(Notification.user_id == graduate_id)
+            .order_by(Notification.id.desc())
+        ).all()
+        notifications = [
+            {"id": n.id, "message": _TAG_RE.sub("", n.message)} for n in rows
+        ]
+    return {"ok": True, "subscribed": subscribed, "notifications": notifications}
+
+
 def today_iso() -> str:
     """Today's date (UTC) as YYYY-MM-DD.
 
