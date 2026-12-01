@@ -110,10 +110,16 @@ def export_applicants(admin_id: int, listing_id: int) -> dict[str, Any]:
     admin = get_user(admin_id)
     if not admin or admin["role"] != "admin":
         return {"ok": False, "error": "admin only"}
+
     result = listing_applicants(admin_id, listing_id)
     if not result.get("ok"):
         return result
-    return {"ok": True, "format": "json", "package": result["applicants"]}
+
+    return {
+        "ok": True,
+        "format": "csv",
+        "package": result["applicants"],
+    }
 
 
 def transition_application(

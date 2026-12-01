@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlmodel import Session, select
@@ -38,7 +38,7 @@ def subscribe(graduate_id: int) -> dict[str, Any]:
 
 def list_jobs_for_graduates() -> list[dict[str, Any]]:
     """Only published listings whose deadline has not passed."""
-    today = date.today().isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
     with Session(engine) as session:
         rows = session.exec(
             select(Listing)
