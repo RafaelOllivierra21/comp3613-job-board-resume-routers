@@ -184,14 +184,21 @@
   });
 
   // The listing buttons can be far below the applicants panel, so after loading,
-  // move the page so the user sees the panel change. On wide screens the panel is
-  // in the top section of the page, so go to the very top; on narrow screens the
-  // columns stack and the panel is below the listings, so go to the panel itself.
+  // move the page so the user sees the panel change. At Bootstrap's lg breakpoint
+  // and up the panel is in the top section of the page, so go to the very top;
+  // below it the columns stack and the panel is under the listings, so go to the
+  // panel itself, leaving room for the sticky top bar.
+  const WIDE_LAYOUT = window.matchMedia("(min-width: 992px)");
+
   function scrollToApplicants() {
-    const panel = document.getElementById("applicantsPanel");
-    const navOffset = 80;
-    const panelTop = panel.getBoundingClientRect().top + window.scrollY;
-    const top = panelTop < window.innerHeight / 2 ? 0 : Math.max(panelTop - navOffset, 0);
+    let top = 0;
+    if (!WIDE_LAYOUT.matches) {
+      const panel = document.getElementById("applicantsPanel");
+      const topbar = document.querySelector(".app-topbar");
+      const topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
+      const panelTop = panel.getBoundingClientRect().top + window.scrollY;
+      top = Math.max(panelTop - topbarHeight - 16, 0);
+    }
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
   }
