@@ -53,7 +53,7 @@
     <div id="myListings" class="d-flex flex-column gap-3"></div>
   </div>
 
-  <div class="col-lg-7">
+  <div class="col-lg-7" id="applicantsPanel" style="scroll-margin-top: 5rem;">
     <h3 id="applicantsTitle" class="mb-3">Applicants</h3>
     <div id="applicantsList">
       <div class="nx-empty">Click "View Applicants" on one of your listings.</div>
@@ -176,10 +176,14 @@
   // One delegated listener for every "View Applicants" button. Values come from
   // data-* attributes (read back as plain strings), never from inline JS, so a
   // listing title cannot break out into script.
-  document.getElementById("myListings").addEventListener("click", (event) => {
+  document.getElementById("myListings").addEventListener("click", async (event) => {
     const button = event.target.closest("[data-view-applicants]");
     if (!button) return;
-    loadApplicants(Number(button.dataset.viewApplicants), button.dataset.listingTitle);
+    await loadApplicants(Number(button.dataset.viewApplicants), button.dataset.listingTitle);
+    // The applicants panel sits at the top of the page while the listing buttons
+    // can be far below it, so bring the panel into view to show the click worked.
+    // (Smooth scrolling comes from the global `html { scroll-behavior }` rule.)
+    document.getElementById("applicantsPanel").scrollIntoView({ block: "start" });
   });
 
   loadMyListings();

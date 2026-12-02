@@ -69,6 +69,17 @@ def test_employer_listings_rejects_graduate(test_client, test_session, authentic
     assert res.status_code == 403
 
 
+def test_employer_home_scrolls_applicants_panel_into_view(test_client, test_session, authenticate):
+    employer = _make_user(test_session, "emp-scroll", "emp-scroll@example.com", "employer")
+    authenticate(employer)
+
+    res = test_client.get("/app")
+
+    assert res.status_code == 200
+    assert 'id="applicantsPanel"' in res.text
+    assert 'getElementById("applicantsPanel").scrollIntoView' in res.text
+
+
 def test_app_route_renders_role_specific_home(test_client, test_session, authenticate):
     grad = _make_user(test_session, "grad_view", "grad_view@example.com", "graduate")
     employer = _make_user(test_session, "emp_view", "emp_view@example.com", "employer")
