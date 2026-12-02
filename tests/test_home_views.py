@@ -77,7 +77,11 @@ def test_employer_home_scrolls_applicants_panel_into_view(test_client, test_sess
 
     assert res.status_code == 200
     assert 'id="applicantsPanel"' in res.text
-    assert 'getElementById("applicantsPanel").scrollIntoView' in res.text
+    # The click handler must call the scroll helper right after loading applicants
+    # (matching the call, not just the function definition).
+    assert "button.dataset.listingTitle);\n    scrollToApplicants();" in res.text
+    assert "function scrollToApplicants()" in res.text
+    assert "window.scrollTo(" in res.text
 
 
 def test_app_route_renders_role_specific_home(test_client, test_session, authenticate):
