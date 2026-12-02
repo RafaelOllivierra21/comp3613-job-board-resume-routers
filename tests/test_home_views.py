@@ -77,7 +77,8 @@ def test_employer_home_scrolls_applicants_panel_into_view(test_client, test_sess
 
     assert res.status_code == 200
     assert 'id="applicantsPanel"' in res.text
-    assert 'getElementById("applicantsPanel").scrollIntoView' in res.text
+    assert "scrollToApplicants()" in res.text
+    assert "window.scrollTo(" in res.text
 
 
 def test_app_route_renders_role_specific_home(test_client, test_session, authenticate):
